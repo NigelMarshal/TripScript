@@ -1,0 +1,7 @@
+import { redirect } from "next/navigation";
+import { defaultLocale } from "@/i18n/config";
+
+export default function Index() {
+  // Redirect to the default locale set in i18n
+  redirect(`/${defaultLocale}`);
+}
