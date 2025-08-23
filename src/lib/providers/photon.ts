@@ -1,0 +1,97 @@
+// Translate Photon GeoJSON results to Place shape
+import type { Place, PlacesProvider } from "@/lib/places";
+
+type Feature = {
+  geometry?: { coordinates?: [number, number] }; // [lon, lat]
+  properties?: {
+    osm_type?: "N" | "W" | "R"; // node, way, relation
+    osm_id?: number | string;
+    name?: string;
+    countrycode?: string; // e.g. "pt"
+    city?: string;
+    state?: string;
+    county?: string;
+  };
+};
+type Photon = { features?: Feature[] };
+
+function formatDisplayName(
+  name: string,
+  countryCode?: string,
+  locality?: string
+) {
+  // Handle cases where some parts may be missing
+  return [name, countryCode, locality].filter(Boolean).join(", ");
+}
+
+function mapFeatureToPlace(feature: Feature): Place | null {
+  // Format feature data received from Photon into Place
+  const coordinates = feature.geometry?.coordinates;
+  const props = feature.properties;
+  if (!coordinates || !props) return null;
+
+  const [lon, lat] = coordinates;
+  if (typeof lat !== "number" || typeof lon !== "number") return null;
+
+  const name = props.name?.trim();
+  if (!name) return null;
+
+  const countryCode = props.countrycode
+    ? props.countrycode.toUpperCase()
+    : undefined;
+
+  const locality = props.city || props.state || props.county;
+  const displayName = formatDisplayName(name, countryCode, locality);
+
+  // Handle edge case where osm_type or id may be missing
+  const id =
+    props.osm_type && props.osm_id
+      ? `${props.osm_type}:${String(props.osm_id)}`
+      : `${name}:${lat},${lon}`;
+
+  return { id, name, displayName, lat, lng: lon, countryCode };
+}
+
+export const photonProvider: PlacesProvider = {
+  async search(
+    query: string,
+    {
+      limit = 8,
+      lang,
+      lat,
+      lon,
+    }: { limit?: number; lang: string; lat?: number; lon?: number }
+  ) {
+    // Build query string and set limited range for Photon compliance
+    const params = new URLSearchParams({
+      q: query,
+      limit: String(Math.max(1, Math.min(50, limit))),
+    });
+    if (lang) params.set("lang", lang);
+    if (lat != null && lon != null) {
+      params.set("lat", String(lat));
+      params.set("lon", String(lon));
+    }
+
+    const res = await fetch(`https://photon.komoot.io/api/?${params}`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+
+    const data = (await res.json()) as Photon;
+
+    // Ensure we always have a data array
+    const features = data.features ?? [];
+
+    // Transform GeoJSON features to Place[]
+    const places = features.map(mapFeatureToPlace);
+
+    // Filter out any null results from mapping and ensure correct typing
+    const validPlaces: Place[] = places.filter(
+      (place): place is Place => place !== null
+    );
+
+    return validPlaces;
+  },
+};
