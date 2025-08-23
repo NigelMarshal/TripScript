@@ -1,5 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import MocksClient from "@/mocks/MocksClient";
+import MockBadge from "@/app/MockBadge";
 
 export const metadata: Metadata = {
   title: "TripScript",
@@ -11,9 +13,13 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const useMocks = process.env.NEXT_PUBLIC_MOCKS === "true";
   return (
     <html lang="en">
       <body className="min-h-screen bg-slate-950 text-slate-100">
+        {/* Visual identifiers for mock mode */}
+        {useMocks && <MocksClient />}
+        {useMocks && <MockBadge />}
         {children}
       </body>
     </html>
