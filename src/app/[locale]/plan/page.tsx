@@ -1,8 +1,18 @@
-export default function PlanPage() {
+import SearchPanel from "@/components/planner/SearchPanel";
+import type { Locale } from "@/i18n/config";
+
+type PlanPageProps = {
+  params: Promise<{ locale: Locale }>;
+};
+
+export default async function PlanPage({ params }: PlanPageProps) {
+  const { locale } = await params;
+
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-      <h1 className="mb-2 text-2xl font-bold">Planner</h1>
-      <p className="text-slate-400">Plan your journey!</p>
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="space-y-6">
+        <SearchPanel lang={locale} />
+      </div>
     </div>
   );
 }
