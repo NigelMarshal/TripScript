@@ -9,12 +9,10 @@ export const runtime = "edge";
 // ENV Dial: default limit (fallback to 8 if env is absent)
 const DEFAULT_LIMIT = Number(process.env.SEARCH_LIMIT_DEFAULT ?? 8);
 
-// Photon only supports these UI languages
-const SUPPORTED = new Set(["en", "de", "fr"]);
-const toProviderLang = (appLang?: string) =>
-  SUPPORTED.has((appLang ?? "").toLowerCase())
-    ? (appLang as string).toLowerCase()
-    : "en";
+// Photon supports only these languages. If app locale isn't one of them then fallback to "en"
+const SUPPORTED_LANGS = new Set(["en", "de", "fr"]);
+const toProviderLang = (appLang: string) =>
+  SUPPORTED_LANGS.has(appLang.toLowerCase()) ? appLang.toLowerCase() : "en";
 
 // EX: GET /api/search?q=porto&lang=pt
 export async function GET(req: Request) {
