@@ -51,7 +51,6 @@ export default function SearchPanel({ lang, onSelect }: Props) {
 
         const url = new URL("/api/search", window.location.origin);
         url.searchParams.set("q", query);
-        url.searchParams.set("limit", "8");
         url.searchParams.set("lang", lang);
 
         const res = await fetch(url.toString(), { signal: ac.signal });
@@ -111,7 +110,7 @@ export default function SearchPanel({ lang, onSelect }: Props) {
 
         <button
           type="submit"
-          className="w-28 flex-none whitespace-nowrap text-center rounded-lg border border-slate-700 px-3 py-2 hover:bg-slate-800 disabled:opacity-50"
+          className="w-28 flex-none whitespace-nowrap rounded-lg border border-slate-700 px-3 py-2 text-center hover:bg-slate-800 disabled:opacity-50"
           disabled={loading}
         >
           {loading ? "Searching…" : "Search"}

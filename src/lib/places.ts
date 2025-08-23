@@ -13,6 +13,6 @@ export type Place = {
 export interface PlacesProvider {
   search(
     query: string,
-    opts?: { limit?: number; lang: string; lat?: number; lon?: number }
+    opts: { limit?: number; lang: string }
   ): Promise<Place[]>;
 }

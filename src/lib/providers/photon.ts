@@ -13,14 +13,14 @@ type Feature = {
     county?: string;
   };
 };
-type Photon = { features?: Feature[] };
+type PhotonResponse = { features?: Feature[] };
 
 function formatDisplayName(
   name: string,
   countryCode?: string,
   locality?: string
 ) {
-  // Handle cases where some parts may be missing
+  // Skip empty parts, e.g:  "Dubai, AE" or "Porto, PT, Porto"
   return [name, countryCode, locality].filter(Boolean).join(", ");
 }
 
@@ -53,25 +53,13 @@ function mapFeatureToPlace(feature: Feature): Place | null {
 }
 
 export const photonProvider: PlacesProvider = {
-  async search(
-    query: string,
-    {
-      limit = 8,
-      lang,
-      lat,
-      lon,
-    }: { limit?: number; lang: string; lat?: number; lon?: number }
-  ) {
+  async search(query, { limit = 8, lang }) {
     // Build query string and set limited range for Photon compliance
     const params = new URLSearchParams({
       q: query,
       limit: String(Math.max(1, Math.min(50, limit))),
     });
     if (lang) params.set("lang", lang);
-    if (lat != null && lon != null) {
-      params.set("lat", String(lat));
-      params.set("lon", String(lon));
-    }
 
     const res = await fetch(`https://photon.komoot.io/api/?${params}`, {
       headers: { Accept: "application/json" },
@@ -79,7 +67,7 @@ export const photonProvider: PlacesProvider = {
     });
     if (!res.ok) return [];
 
-    const data = (await res.json()) as Photon;
+    const data = (await res.json()) as PhotonResponse;
 
     // Ensure we always have a data array
     const features = data.features ?? [];
