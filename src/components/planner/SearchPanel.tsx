@@ -1,77 +1,152 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { locations, type Location } from "@/lib/locations";
-import { filterLocations } from "@/lib/search";
+import { useEffect, useId, useRef, useState } from "react";
+import { useDebounce } from "react-use";
+import type { Place } from "@/lib/places";
 
-export default function SearchPanel() {
+type Props = {
+  lang: string;
+  onSelect?: (place: Place) => void;
+};
+
+export default function SearchPanel({ lang, onSelect }: Props) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Location[]>([]);
+  const [debouncedQuery, setDebouncedQuery] = useState(query);
+  const [results, setResults] = useState<Place[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fetchedOnce, setFetchedOnce] = useState(false);
+
+  // for aria-controls on input/ prevent hydration mismatch
+  const listId = useId();
+  // Persist across renders to cancel ongoing req
+  const abortRef = useRef<AbortController | null>(null);
+
+  // Set the 200ms but can increase if clicking search is a priority to trigger immediately
+  useDebounce(() => setDebouncedQuery(query), 200, [query]);
+
+  // Quick helper function to state reset
+  const resetSearch = () => {
+    setResults([]);
+    setError(null);
+    setFetchedOnce(false);
+    abortRef.current?.abort();
+  };
 
   useEffect(() => {
-    setResults(filterLocations(query, locations));
-  }, [query]);
+    const search = async () => {
+      const query = debouncedQuery.trim();
+      if (!query) {
+        resetSearch();
+        return;
+      }
 
-  function handleSubmit() {
-    setResults(filterLocations(query, locations));
-  }
+      abortRef.current?.abort();
+      const ac = new AbortController();
+      abortRef.current = ac;
 
-  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleSubmit();
-    }
-  }
+      try {
+        setLoading(true);
+        setError(null);
 
-  function handleSelect(loc: Location) {
-    console.log("Selected --->", loc);
+        const url = new URL("/api/search", window.location.origin);
+        url.searchParams.set("q", query);
+        url.searchParams.set("limit", "8");
+        url.searchParams.set("lang", lang);
+
+        const res = await fetch(url.toString(), { signal: ac.signal });
+        if (!res.ok) throw new Error("bad_response");
+
+        const data = (await res.json()) as { places: Place[]; error?: string };
+        setResults(data.places ?? []);
+        setFetchedOnce(true);
+        if (data.error) setError("search_failed");
+      } catch (e) {
+        if (!(e instanceof DOMException && e.name === "AbortError")) {
+          setResults([]);
+          setFetchedOnce(true);
+          setError("network_error");
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    search();
+    return () => abortRef.current?.abort();
+  }, [debouncedQuery, lang]);
+
+  const handlePick = (place: Place) => {
+    onSelect?.(place);
     setQuery("");
-  }
+  };
 
   return (
-    <section className="p-5 border rounded-xl border-slate-800 bg-slate-900">
+    <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
       <h2 className="mb-3 text-lg font-semibold">Search</h2>
 
-      <div className="flex gap-2">
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setDebouncedQuery(query); // run immediately if user clicks Search
+        }}
+        role="search"
+        aria-labelledby="search-label"
+      >
+        <label id="search-label" htmlFor="search-input" className="sr-only">
+          Search for a place
+        </label>
+
         <input
+          id="search-input"
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={handleKeyDown}
           placeholder="Search for a place…"
-          className="w-full px-3 py-2 border rounded-lg border-slate-700 bg-slate-950 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600"
-          aria-autocomplete="list"
-          aria-controls="search-results"
+          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600"
+          aria-controls={listId}
           autoComplete="off"
         />
+
         <button
-          className="px-3 py-2 border rounded-lg border-slate-700 hover:bg-slate-800"
-          onClick={handleSubmit}
+          type="submit"
+          className="w-28 flex-none whitespace-nowrap text-center rounded-lg border border-slate-700 px-3 py-2 hover:bg-slate-800 disabled:opacity-50"
+          disabled={loading}
         >
-          Search
+          {loading ? "Searching…" : "Search"}
         </button>
-      </div>
+      </form>
+
+      {error && (
+        <p className="mt-2 text-xs text-amber-400">
+          {error === "network_error"
+            ? "Network issue — try again."
+            : "Search failed — please retry."}
+        </p>
+      )}
 
       {query &&
         (results.length > 0 ? (
           <ul
-            id="search-results"
-            className="p-1 mt-3 overflow-auto text-sm list-none border rounded-lg max-h-64 border-slate-800 bg-slate-900 text-slate-100"
+            id={listId}
+            aria-label="Search results"
+            aria-busy={loading || undefined}
+            className="mt-3 max-h-64 list-none overflow-auto rounded-lg border border-slate-800 bg-slate-900 p-1 text-sm text-slate-100"
           >
-            {results.map((loc) => (
+            {results.map((p, i) => (
               <li
-                key={`${loc.name}-${loc.countryCode}`}
-                className="px-3 py-2 rounded-md cursor-pointer hover:bg-slate-800"
-                onClick={() => handleSelect(loc)}
+                key={`${p.id}-${p.lat}-${p.lng}-${i}`} // Handles duplicate ids from photon
+                className="cursor-pointer rounded-md px-3 py-2 hover:bg-slate-800"
+                onClick={() => handlePick(p)}
               >
-                {loc.name}
-                {", "}
-                <span className="text-slate-400">{loc.countryCode}</span>
+                {p.displayName}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-sm text-slate-400">No matches</p>
+          fetchedOnce &&
+          !loading && <p className="mt-3 text-sm text-slate-400">No matches</p>
         ))}
     </section>
   );
