@@ -1,27 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import SearchPanel from "@/components/planner/SearchPanel";
 import StopsList from "@/components/planner/StopsList";
-import { stopFromPlace, type Stop } from "@/lib/stops";
-import type { Place } from "@/lib/places";
+import { useStops } from "@/contexts/StopsContext";
 
 export default function PlanClient({ lang }: { lang: string }) {
-  const [stops, setStops] = useState<Stop[]>([]);
-
-  // Add stop only if not already present
-  function addStopFromPlace(place: Place) {
-    const next = stopFromPlace(place);
-    setStops((prev) => {
-      const exists = prev.find((s) => s.id === next.id);
-      return exists ? prev : [...prev, next];
-    });
-  }
-
-  // Remove stop by id
-  function removeStop(id: string) {
-    setStops((prev) => prev.filter((s) => s.id !== id));
-  }
+  const { stops, addStopFromPlace, removeStop } = useStops();
 
   // Prevent users from adding the same stop twice
   // Only rebuild if stops change
