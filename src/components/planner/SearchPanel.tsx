@@ -7,9 +7,10 @@ import type { Place } from "@/lib/places";
 type Props = {
   lang: string;
   onSelect?: (place: Place) => void;
+  excludeIds?: Set<string>;
 };
 
-export default function SearchPanel({ lang, onSelect }: Props) {
+export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState(query);
   const [results, setResults] = useState<Place[]>([]);
@@ -80,6 +81,16 @@ export default function SearchPanel({ lang, onSelect }: Props) {
     setQuery("");
   };
 
+  // If excludeIds is provided then keep results whose id is not in the set
+  const visibleResults = excludeIds
+    ? results.filter((place) => !excludeIds.has(place.id))
+    : results;
+
+  // Show no matches if:
+  // User has typed, made atleast one request, not loading and no visible results
+  const showNoMatches =
+    query && fetchedOnce && !loading && visibleResults.length === 0;
+
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
       <h2 className="mb-3 text-lg font-semibold">Search</h2>
@@ -125,28 +136,32 @@ export default function SearchPanel({ lang, onSelect }: Props) {
         </p>
       )}
 
-      {query &&
-        (results.length > 0 ? (
-          <ul
-            id={listId}
-            aria-label="Search results"
-            aria-busy={loading || undefined}
-            className="mt-3 max-h-64 list-none overflow-auto rounded-lg border border-slate-800 bg-slate-900 p-1 text-sm text-slate-100"
-          >
-            {results.map((p, i) => (
-              <li
-                key={`${p.id}-${p.lat}-${p.lng}-${i}`} // Handles duplicate ids from photon
-                className="cursor-pointer rounded-md px-3 py-2 hover:bg-slate-800"
-                onClick={() => handlePick(p)}
-              >
-                {p.displayName}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          fetchedOnce &&
-          !loading && <p className="mt-3 text-sm text-slate-400">No matches</p>
-        ))}
+      {query && visibleResults.length > 0 && (
+        <ul
+          id={listId}
+          aria-label="Search results"
+          aria-busy={loading || undefined}
+          className="mt-3 max-h-64 list-none overflow-auto rounded-lg border border-slate-800 bg-slate-900 p-1 text-sm text-slate-100"
+        >
+          {visibleResults.map((place, i) => (
+            <li
+              key={`${place.id}-${place.lat}-${place.lng}-${i}`}
+              className="cursor-pointer rounded-md px-3 py-2 hover:bg-slate-800"
+              onClick={() => handlePick(place)}
+            >
+              {place.displayName}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {showNoMatches && (
+        <p className="mt-3 text-sm text-slate-400">
+          {results.length > 0
+            ? "All results are already in your stops."
+            : "No matches"}
+        </p>
+      )}
     </section>
   );
 }
