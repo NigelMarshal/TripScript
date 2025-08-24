@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import { StopsProvider } from "@/contexts/StopsContext";
 import MocksClient from "@/mocks/MocksClient";
 import MockBadge from "@/app/MockBadge";
 
@@ -20,7 +21,7 @@ export default function RootLayout({
         {/* Visual identifiers for mock mode */}
         {useMocks && <MocksClient />}
         {useMocks && <MockBadge />}
-        {children}
+        <StopsProvider>{children}</StopsProvider>
       </body>
     </html>
   );
