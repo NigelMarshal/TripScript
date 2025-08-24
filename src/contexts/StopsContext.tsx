@@ -17,10 +17,10 @@ export function StopsProvider({ children }: { children: ReactNode }) {
 
   // Add stop only if not already present
   const addStopFromPlace = (place: Place) => {
-    const next = stopFromPlace(place);
+    const newStop = stopFromPlace(place);
     setStops((prev) => {
-      const exists = prev.find((s) => s.id === next.id);
-      return exists ? prev : [...prev, next];
+      const exists = prev.find((s) => s.id === newStop.id);
+      return exists ? prev : [...prev, newStop];
     });
   };
   // Remove stop by id

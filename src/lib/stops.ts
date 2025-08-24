@@ -8,6 +8,8 @@ export type Stop = {
   countryCode?: string;
 };
 
+// Format a Place into a Stop
+// Uses provider id if available otherwise create a fallback id
 export function stopFromPlace(p: Place): Stop {
   // Prefer provider id; fall back stays stable for the same coord/name
   const fallback = `${p.name}:${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
