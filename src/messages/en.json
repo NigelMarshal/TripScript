@@ -1,0 +1,28 @@
+{
+  "SearchPanel": {
+    "title": "Search",
+    "placeholder": "Search for a place…",
+    "button": "Search",
+    "network_error": "Network issue — try again.",
+    "search_failed": "Search failed — please retry.",
+    "no_matches": "No matches",
+    "all_added": "All results are already in your stops."
+  },
+  "StopsList": {
+    "emptyTitle": "No stops yet",
+    "emptyHint": "Pick a place from search to add it.",
+    "remove": "Remove",
+    "removeAria": "Remove {name}"
+  },
+  "Stops": { "title": "Stops" } ,
+  "Map": {
+    "title": "Map",
+    "empty_title": "No stops yet",
+    "empty_hint": "Use search to add your first stop and the map will appear."
+  },
+  "Summary": {
+    "title": "Summary",
+    "hint": "Direct distance (not driving time)",
+    "need_two": "Add at least two stops to see the distance."
+  }
+}

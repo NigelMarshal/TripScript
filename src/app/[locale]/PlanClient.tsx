@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import SearchPanel from "@/components/planner/SearchPanel";
 import StopsList from "@/components/planner/StopsList";
 import MapView from "@/components/planner/MapView";
@@ -8,6 +9,7 @@ import RouteSummary from "@/components/planner/RouteSummary";
 import { useStops } from "@/contexts/StopsContext";
 
 export default function PlanClient({ lang }: { lang: string }) {
+  const t = useTranslations();
   const { stops, addStopFromPlace, removeStop } = useStops();
 
   // Prevent users from adding the same stop twice
@@ -24,7 +26,7 @@ export default function PlanClient({ lang }: { lang: string }) {
         />
 
         <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <h2 className="mb-3 text-lg font-semibold">Stops</h2>
+          <h2 className="mb-3 text-lg font-semibold">{t("Stops.title")}</h2>
           <StopsList stops={stops} onRemove={removeStop} />
         </section>
       </div>
