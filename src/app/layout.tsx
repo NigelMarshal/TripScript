@@ -6,7 +6,10 @@ import MockBadge from "@/app/MockBadge";
 
 export const metadata: Metadata = {
   title: "TripScript",
-  description: "Plan road trips with a clean, modern stack",
+  description: "Get the script of your next trip!",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({

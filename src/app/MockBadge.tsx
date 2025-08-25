@@ -1,4 +1,3 @@
-"use client";
 export default function MockBadge() {
   if (process.env.NEXT_PUBLIC_MOCKS !== "true") return null;
   return (
