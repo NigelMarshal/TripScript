@@ -1,16 +1,17 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { Stop } from "@/lib/stops";
 import { buildSegments } from "@/lib/geo";
 
 export default function RouteSummary({ stops }: { stops: Stop[] }) {
+  const t = useTranslations("Summary");
+
   if (stops.length < 2) {
     return (
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-lg font-semibold">Summary</h2>
-        <p className="mt-3 text-sm text-slate-400">
-          Add at least two stops to see the distance.
-        </p>
+        <h2 className="text-lg font-semibold">{t("title")}</h2>
+        <p className="mt-3 text-sm text-slate-400">{t("need_two")}</p>
       </section>
     );
   }
@@ -21,7 +22,7 @@ export default function RouteSummary({ stops }: { stops: Stop[] }) {
   return (
     <section className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
       <div className="border-b border-slate-800 px-5 py-3">
-        <h2 className="text-lg font-semibold">Summary</h2>
+        <h2 className="text-lg font-semibold">{t("title")}</h2>
       </div>
 
       <div className="px-5 py-4">
@@ -29,9 +30,7 @@ export default function RouteSummary({ stops }: { stops: Stop[] }) {
           <div className="text-3xl font-semibold">
             {totalKm.toLocaleString()} km
           </div>
-          <div className="text-sm text-slate-400">
-            Direct distance (not driving time)
-          </div>
+          <div className="text-sm text-slate-400">{t("hint")}</div>
         </div>
 
         <ol className="space-y-2 text-sm">

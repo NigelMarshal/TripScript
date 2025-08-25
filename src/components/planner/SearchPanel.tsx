@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useDebounce } from "react-use";
+import { useTranslations } from "next-intl";
 import type { Place } from "@/lib/places";
 
 type Props = {
@@ -11,6 +12,8 @@ type Props = {
 };
 
 export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
+  const t = useTranslations("SearchPanel");
+
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState(query);
   const [results, setResults] = useState<Place[]>([]);
@@ -94,7 +97,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
 
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-      <h2 className="mb-3 text-lg font-semibold">Search</h2>
+      <h2 className="mb-3 text-lg font-semibold">{t("title")}</h2>
 
       <form
         className="flex gap-2"
@@ -106,7 +109,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
         aria-labelledby="search-label"
       >
         <label id="search-label" htmlFor="search-input" className="sr-only">
-          Search for a place
+          {t("title")}
         </label>
 
         <input
@@ -114,7 +117,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for a place…"
+          placeholder={t("placeholder")}
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600"
           aria-controls={listId}
           autoComplete="off"
@@ -125,22 +128,21 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
           className="w-28 flex-none whitespace-nowrap rounded-lg border border-slate-700 px-3 py-2 text-center hover:bg-slate-800 disabled:opacity-50"
           disabled={loading}
         >
-          {loading ? "Searching…" : "Search"}
+          {/* Reuse the same label; add ellipsis while loading */}
+          {loading ? `${t("button")}…` : t("button")}
         </button>
       </form>
 
       {error && (
         <p className="mt-2 text-xs text-amber-400">
-          {error === "network_error"
-            ? "Network issue — try again."
-            : "Search failed — please retry."}
+          {error === "network_error" ? t("network_error") : t("search_failed")}
         </p>
       )}
 
       {query && visibleResults.length > 0 && (
         <ul
           id={listId}
-          aria-label="Search results"
+          aria-label={t("title")}
           aria-busy={loading || undefined}
           className="mt-3 max-h-64 list-none overflow-auto rounded-lg border border-slate-800 bg-slate-900 p-1 text-sm text-slate-100"
         >
@@ -158,9 +160,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
 
       {showNoMatches && (
         <p className="mt-3 text-sm text-slate-400">
-          {results.length > 0
-            ? "All results are already in your stops."
-            : "No matches"}
+          {results.length > 0 ? t("all_added") : t("no_matches")}
         </p>
       )}
     </section>

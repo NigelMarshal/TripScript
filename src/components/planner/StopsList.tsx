@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { Stop } from "@/lib/stops";
 
 export default function StopsList({
@@ -9,13 +10,13 @@ export default function StopsList({
   stops: Stop[];
   onRemove: (id: string) => void;
 }) {
+  const t = useTranslations("StopsList");
+
   if (stops.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-slate-800 bg-slate-950/40 p-6 text-center">
-        <p className="font-medium">No stops yet</p>
-        <p className="text-sm text-slate-400">
-          Pick a place from search to add it.
-        </p>
+        <p className="font-medium">{t("emptyTitle")}</p>
+        <p className="text-sm text-slate-400">{t("emptyHint")}</p>
       </div>
     );
   }
@@ -42,8 +43,9 @@ export default function StopsList({
           <button
             className="rounded border border-slate-700 px-2 py-1 text-sm hover:bg-slate-800"
             onClick={() => onRemove(s.id)}
+            aria-label={t("removeAria", { name: s.name })}
           >
-            Remove
+            {t("remove")}
           </button>
         </li>
       ))}

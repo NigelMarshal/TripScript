@@ -1,0 +1,28 @@
+{
+  "SearchPanel": {
+    "title": "Recherche",
+    "placeholder": "Rechercher un lieu…",
+    "button": "Rechercher",
+    "network_error": "Problème réseau — réessayez.",
+    "search_failed": "La recherche a échoué — réessayez.",
+    "no_matches": "Aucun résultat",
+    "all_added": "Tous les résultats sont déjà dans vos arrêts."
+  },
+  "StopsList": {
+    "emptyTitle": "Aucun arrêt",
+    "emptyHint": "Choisissez un lieu dans la recherche pour l’ajouter.",
+    "remove": "Supprimer",
+    "removeAria": "Supprimer {name}"
+  },
+  "Stops": { "title": "Arrêts" },
+  "Map": {
+    "title": "Carte",
+    "empty_title": "Aucun arrêt pour le moment",
+    "empty_hint": "Utilisez la recherche pour ajouter votre premier arrêt et la carte apparaîtra."
+  },
+  "Summary": {
+    "title": "Récapitulatif",
+    "hint": "Distance directe (pas le temps de trajet)",
+    "need_two": "Ajoutez au moins deux arrêts pour voir la distance."
+  }
+}

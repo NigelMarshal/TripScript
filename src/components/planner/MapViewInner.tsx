@@ -13,6 +13,7 @@ import {
 import type { Stop } from "@/lib/stops";
 import { buildSegments } from "@/lib/geo";
 import L from "leaflet";
+import { useTranslations } from "next-intl";
 
 // Fix default marker icons not showing in Leaflet
 L.Icon.Default.mergeOptions({
@@ -43,6 +44,7 @@ function FitToStops({ points }: { points: [number, number][] }) {
 }
 
 export default function MapViewInner({ stops }: { stops: Stop[] }) {
+  const t = useTranslations("Map");
   // Memoize points array to avoid unnecessary re-renders
   const points = useMemo<[number, number][]>(
     // Create array of [lat, lng] pairs
@@ -55,7 +57,7 @@ export default function MapViewInner({ stops }: { stops: Stop[] }) {
   return (
     <section className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
       <div className="border-b border-slate-800 px-5 py-3">
-        <h2 className="text-lg font-semibold">Map</h2>
+        <h2 className="text-lg font-semibold">{t("title")}</h2>
       </div>
 
       {/* Fixed-height map container keeps layout stable */}

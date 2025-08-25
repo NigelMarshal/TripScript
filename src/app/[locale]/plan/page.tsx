@@ -1,9 +1,7 @@
-import type { Locale } from "@/i18n/config";
+import type { Locale } from "next-intl";
 import PlanClient from "../PlanClient";
 
-type PlanPageProps = {
-  params: Promise<{ locale: Locale }>;
-};
+type PlanPageProps = { params: Promise<{ locale: Locale }> };
 
 export default async function PlanPage({ params }: PlanPageProps) {
   const { locale } = await params;
