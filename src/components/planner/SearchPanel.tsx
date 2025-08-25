@@ -53,6 +53,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
         const url = new URL("/api/search", window.location.origin);
         url.searchParams.set("q", query);
         url.searchParams.set("lang", lang);
+        url.searchParams.set("limit", "8");
 
         const res = await fetch(url.toString(), { signal: ac.signal });
         if (!res.ok) throw new Error("bad_response");
