@@ -3,6 +3,8 @@
 import { useMemo } from "react";
 import SearchPanel from "@/components/planner/SearchPanel";
 import StopsList from "@/components/planner/StopsList";
+import MapView from "@/components/planner/MapView";
+import RouteSummary from "@/components/planner/RouteSummary";
 import { useStops } from "@/contexts/StopsContext";
 
 export default function PlanClient({ lang }: { lang: string }) {
@@ -25,6 +27,11 @@ export default function PlanClient({ lang }: { lang: string }) {
           <h2 className="mb-3 text-lg font-semibold">Stops</h2>
           <StopsList stops={stops} onRemove={removeStop} />
         </section>
+      </div>
+
+      <div className="space-y-6">
+        <RouteSummary stops={stops} />
+        <MapView stops={stops} />
       </div>
     </div>
   );
