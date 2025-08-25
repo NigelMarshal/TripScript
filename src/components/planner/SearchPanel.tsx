@@ -91,7 +91,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
     : results;
 
   // Show no matches if:
-  // User has typed, made atleast one request, not loading and no visible results
+  // User has typed, made at least one request, not loading and no visible results
   const showNoMatches =
     query && fetchedOnce && !loading && visibleResults.length === 0;
 
@@ -111,7 +111,6 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
         <label id="search-label" htmlFor="search-input" className="sr-only">
           {t("title")}
         </label>
-
         <input
           id="search-input"
           type="text"

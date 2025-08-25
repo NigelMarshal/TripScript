@@ -6,6 +6,6 @@ export default async function LocaleIndex({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  // Redirect to the plan page set in the locale
+  // Redirect to the plan page set in the locale the user is in
   redirect(`/${locale}/plan`);
 }

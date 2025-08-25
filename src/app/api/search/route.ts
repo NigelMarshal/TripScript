@@ -9,7 +9,7 @@ export const runtime = "edge";
 // ENV Dial: default limit (fallback to 8 if env is absent)
 const DEFAULT_LIMIT = Number(process.env.SEARCH_LIMIT_DEFAULT ?? 8);
 
-// Photon supports only these languages. If app locale isn't one of them then fallback to "en"
+// Photon supports only English, German and French languages. If app locale isn't one of them then fallback to "en"
 const SUPPORTED_LANGS = new Set(["en", "de", "fr"]);
 const toProviderLang = (appLang: string) =>
   SUPPORTED_LANGS.has(appLang.toLowerCase()) ? appLang.toLowerCase() : "en";

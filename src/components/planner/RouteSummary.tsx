@@ -15,7 +15,7 @@ export default function RouteSummary({ stops }: { stops: Stop[] }) {
       </section>
     );
   }
-
+  // Build route segments and calculate total distance
   const segments = buildSegments(stops);
   const totalKm = Math.round(segments.reduce((sum, s) => sum + s.km, 0));
 

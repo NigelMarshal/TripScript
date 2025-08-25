@@ -31,6 +31,6 @@ const MapInner = dynamic(() => import("./MapViewInner"), {
 });
 
 export default function MapView({ stops }: { stops: Stop[] }) {
-  if (stops.length === 0) return <EmptyMapState />;
+  if (!stops?.length) return <EmptyMapState />;
   return <MapInner stops={stops} />;
 }

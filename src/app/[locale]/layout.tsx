@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 // Pre gen static pages for all supported locales at build time
+// Optimizes performance and SEO
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
