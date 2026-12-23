@@ -8,7 +8,7 @@ TripScript is a modern trip planner that helps you create, visualize and summari
 - **Stops list** with coordinates and easy clicky removal
 - **Interactive map** using Leaflet + React Leaflet
 - **Route summary** showing direct distances between stops using standard haversine calc
-- **Internationalization (i18n)** with English and French translations through `next-intl` and extendable `messages.json` 
+- **Internationalization (i18n)** with English and French translations through `next-intl` and extendable `src/messages/*.json` 
 - **Mock mode** with MSW for local development and testing (includes working off a dummy list of places mimicking the real GeoJSON format)
 
 ## 🛠️ Tech Stack
@@ -69,6 +69,8 @@ URLs include locale prefixes:
 
 ## ⚙️ Development
 
+You need Node 22.13+ or 24+
+
 ### Install dependencies
 ```sh
 npm install
@@ -78,6 +80,8 @@ npm install
 ```sh
 npm run dev
 ```
+
+Then open http://localhost:3000 (redirects to `/en/plan`)
 
 ### Run with mocks enabled
 ```sh
@@ -93,7 +97,7 @@ src/
 ├── app/                  # Next.js App Router
 │   ├── [locale]/         # Locale specific routes (en and fr)
 │   │   ├── layout.tsx    # Per locale layout with translations
-│   │   ├── page.tsx      # Redirects root to default locale
+│   │   ├── page.tsx      # Redirects to the plan page
 │   │   ├── plan/         # Trip planning page
 │   │   └── PlanClient.tsx# Client only logic for planning
 │   ├── api/              # API routes (Photon search proxy & BFF)
