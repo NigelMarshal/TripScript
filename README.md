@@ -13,7 +13,7 @@ TripScript is a modern trip planner that helps you create, visualize and summari
 
 ## 🛠️ Tech Stack
 
-- [Next.js 15 (App Router)](https://nextjs.org/)  
+- [Next.js 16 (App Router)](https://nextjs.org/)  
 - [React 19](https://react.dev/)  
 - [TypeScript](https://www.typescriptlang.org/)  
 - [Tailwind CSS](https://tailwindcss.com/)  
@@ -28,7 +28,7 @@ I used `next-intl` to support **English (`en`)** and **French (`fr`)** following
 - `src/messages/en.json` and `src/messages/fr.json` contain translations  
 - `src/i18n/routing.ts` defines supported locales  
 - `src/i18n/request.ts` loads translations dynamically per request  
-- `middleware.ts` ensures locale aware routing  
+- `proxy.ts` ensures locale aware routing  
 - Each page under `/[locale]` uses translations through `useTranslations`  
 
 Example:
@@ -107,6 +107,6 @@ src/
 ├── i18n/                 # i18n config, routing and request
 ├── lib/                  # Utilities (geo calculations and Photon provider)
 ├── messages/             # Translation files (en.json, fr.json)
-├── middleware.ts         # Locale detection and redirection
+├── proxy.ts              # Locale detection and redirection
 └── mocks/                # MSW setup (browser, handlers and test data)
 ```

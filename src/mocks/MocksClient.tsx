@@ -9,12 +9,15 @@ export default function MocksClient() {
     if (startedRef.current) return;
     if (process.env.NEXT_PUBLIC_MOCKS !== "true") return;
 
-    startedRef.current = true;
-    (async () => {
-      const { worker } = await import("@/mocks/browser");
-      await worker.start({ onUnhandledRequest: "warn" });
-      console.info("[MSW] worker started");
-    })();
+    // "msw/browser" can't be resolved in the server build, so keep it out of there
+    if (typeof window !== "undefined") {
+      startedRef.current = true;
+      (async () => {
+        const { worker } = await import("@/mocks/browser");
+        await worker.start({ onUnhandledFrame: "warn" });
+        console.info("[MSW] worker started");
+      })();
+    }
   }, []);
 
   return null;
