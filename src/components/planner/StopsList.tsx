@@ -26,14 +26,14 @@ export default function StopsList({
       {stops.map((s, i) => (
         <li
           key={s.id}
-          className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-slate-950/40 px-3 py-2"
+          className="flex items-center justify-between rounded-md border border-slate-800 bg-slate-950/40 px-3 py-2"
         >
           <div className="flex items-center gap-2">
             <span className="grid h-6 w-6 flex-none place-items-center rounded bg-slate-800 text-xs">
               {i + 1}
             </span>
             <div>
-              <div className="font-medium wrap-anywhere">{s.name}</div>
+              <div className="pr-2 font-medium wrap-anywhere">{s.name}</div>
               <div className="text-xs text-slate-400">
                 {s.countryCode ? `${s.countryCode} · ` : ""}
                 {s.lat.toFixed(4)}, {s.lng.toFixed(4)}
