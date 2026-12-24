@@ -4,9 +4,6 @@ import { MAX_QUERY_LENGTH } from "@/lib/places";
 import { photonProvider } from "@/lib/providers/photon";
 import { defaultLocale } from "@/i18n/config";
 
-// Lower latency, cheaper and can set cache headers
-export const runtime = "edge";
-
 // ENV Dial: default limit (fallback to 8 if env is absent)
 const DEFAULT_LIMIT = Number(process.env.SEARCH_LIMIT_DEFAULT ?? 8);
 
