@@ -38,12 +38,12 @@ export default function RouteSummary({ stops }: { stops: Stop[] }) {
           {segments.map((s, i) => (
             <li
               key={s.key}
-              className="flex items-center justify-between rounded-md border border-slate-800 bg-slate-950/40 px-3 py-2"
+              className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-slate-950/40 px-3 py-2"
             >
-              <span className="text-slate-200">
+              <span className="text-slate-200 wrap-anywhere">
                 {i + 1}. {s.from.name} → {s.to.name}
               </span>
-              <span className="font-medium">
+              <span className="flex-none font-medium">
                 {format.number(Math.round(s.km))} km
               </span>
             </li>
