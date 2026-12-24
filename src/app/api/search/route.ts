@@ -1,16 +1,11 @@
 // BFF for search. validate params, call provider, set cache and return results
 import { NextResponse } from "next/server";
 import { MAX_QUERY_LENGTH } from "@/lib/places";
-import { photonProvider } from "@/lib/providers/photon";
+import { photonProvider, toProviderLang } from "@/lib/providers/photon";
 import { defaultLocale } from "@/i18n/config";
 
 // ENV Dial: default limit (fallback to 8 if env is absent)
 const DEFAULT_LIMIT = Number(process.env.SEARCH_LIMIT_DEFAULT ?? 8);
-
-// Photon supports only English, German and French languages. If app locale isn't one of them then fallback to "en"
-const SUPPORTED_LANGS = new Set(["en", "de", "fr"]);
-const toProviderLang = (appLang: string) =>
-  SUPPORTED_LANGS.has(appLang.toLowerCase()) ? appLang.toLowerCase() : "en";
 
 // EX: GET /api/search?q=porto&lang=pt
 export async function GET(req: Request) {

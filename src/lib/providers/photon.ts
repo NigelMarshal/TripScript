@@ -15,6 +15,11 @@ type Feature = {
 };
 type PhotonResponse = { features?: Feature[] };
 
+// Photon supports only English, German and French languages. If app locale isn't one of them then fallback to "en"
+const SUPPORTED_LANGS = new Set(["en", "de", "fr"]);
+export const toProviderLang = (appLang: string) =>
+  SUPPORTED_LANGS.has(appLang.toLowerCase()) ? appLang.toLowerCase() : "en";
+
 // How long a search may wait for Photon
 const TIMEOUT_MS = 5000;
 

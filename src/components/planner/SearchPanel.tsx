@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { useDebounce } from "react-use";
 import { useTranslations } from "next-intl";
 import { MAX_QUERY_LENGTH, type Place } from "@/lib/places";
 
@@ -30,7 +29,10 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Set the 200ms but can increase if clicking search is a priority to trigger immediately
-  useDebounce(() => setDebouncedQuery(query), 200, [query]);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 200);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   // Quick helper function to state reset
   const resetSearch = () => {
@@ -59,7 +61,6 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
         const url = new URL("/api/search", window.location.origin);
         url.searchParams.set("q", query);
         url.searchParams.set("lang", lang);
-        url.searchParams.set("limit", "8");
 
         const res = await fetch(url.toString(), { signal: ac.signal });
         if (!res.ok) throw new Error("bad_response");
