@@ -15,6 +15,9 @@ type Feature = {
 };
 type PhotonResponse = { features?: Feature[] };
 
+// How long a search may wait for Photon
+const TIMEOUT_MS = 5000;
+
 function formatDisplayName(
   name: string,
   countryCode?: string,
@@ -64,6 +67,7 @@ export const photonProvider: PlacesProvider = {
     const res = await fetch(`https://photon.komoot.io/api/?${params}`, {
       headers: { Accept: "application/json" },
       cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     // Not an empty result: the caller has to know that the search failed
     if (!res.ok) throw new Error(`Photon answered ${res.status}`);

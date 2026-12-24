@@ -16,3 +16,6 @@ export interface PlacesProvider {
     opts: { limit?: number; lang: string }
   ): Promise<Place[]>;
 }
+
+// Longest search text, for the input and for the search route
+export const MAX_QUERY_LENGTH = 200;

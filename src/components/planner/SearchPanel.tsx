@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useDebounce } from "react-use";
 import { useTranslations } from "next-intl";
-import type { Place } from "@/lib/places";
+import { MAX_QUERY_LENGTH, type Place } from "@/lib/places";
 
 type Props = {
   lang: string;
@@ -125,6 +125,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600"
           aria-controls={listId}
           autoComplete="off"
+          maxLength={MAX_QUERY_LENGTH}
         />
 
         <button
