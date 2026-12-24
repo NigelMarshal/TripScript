@@ -81,3 +81,17 @@ test("does not offer a place that is already a stop", async () => {
   await screen.findByText("All results are already in your stops.");
   expect(screen.queryByRole("button", { name: "Lisbon, PT" })).toBeNull();
 });
+
+test("searches again with the same text after a failure", async () => {
+  searchApi.mockImplementationOnce(async () =>
+    Response.json({ places: [], error: "search_failed" })
+  );
+  renderPlan();
+
+  type("porto");
+  await screen.findByText("Search failed — please retry.");
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+  await screen.findByRole("button", { name: "Porto, PT" });
+  expect(screen.queryByText("Search failed — please retry.")).toBeNull();
+});

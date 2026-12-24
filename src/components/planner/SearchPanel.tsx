@@ -20,6 +20,8 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fetchedOnce, setFetchedOnce] = useState(false);
+  // Goes up when the user retries a failed search, the text may still be the same
+  const [retries, setRetries] = useState(0);
 
   // for aria-controls on input/ prevent hydration mismatch
   const listId = useId();
@@ -79,7 +81,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
 
     search();
     return () => abortRef.current?.abort();
-  }, [debouncedQuery, lang]);
+  }, [debouncedQuery, lang, retries]);
 
   const handlePick = (place: Place) => {
     onSelect?.(place);
@@ -105,6 +107,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
         onSubmit={(e) => {
           e.preventDefault();
           setDebouncedQuery(query); // run immediately if user clicks Search
+          if (error) setRetries((n) => n + 1);
         }}
         role="search"
         aria-labelledby="search-label"
