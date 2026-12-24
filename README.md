@@ -5,7 +5,7 @@ TripScript is a modern trip planner that helps you create, visualize and summari
 ## 🚀 Features
 
 - **Search** for places using the Photon API with debounced queries  
-- **Stops list** with coordinates and easy clicky removal
+- **Stops list** with coordinates and easy clicky removal, kept in the browser (`localStorage`) so a reload does not lose it
 - **Interactive map** using Leaflet + React Leaflet
 - **Route summary** showing direct distances between stops using standard haversine calc
 - **Internationalization (i18n)** with English and French translations through `next-intl` and extendable `src/messages/*.json` 
@@ -60,7 +60,7 @@ URLs include locale prefixes:
 
 ### MapView
 - Uses Leaflet to display stops and routes
-- Show laceholder when no stops are added
+- Shows a placeholder when no stops are added
 - Handles Leaflet's quirks when it clashes with how SSR is handled
 
 ### RouteSummary
@@ -90,18 +90,26 @@ npm run dev:mock
 
 This enables MSW (Mock Service Worker) to intercept API requests for testing
 
+### Check a change
+```sh
+npm test
+npm run lint
+npm run build
+```
+
 ## 📂 Project Structure
 
 ```
 src/
 ├── app/                  # Next.js App Router
 │   ├── [locale]/         # Locale specific routes (en and fr)
-│   │   ├── layout.tsx    # Per locale layout with translations
+│   │   ├── layout.tsx    # Per locale layout with <html lang>, header and translations
 │   │   ├── page.tsx      # Redirects to the plan page
 │   │   ├── plan/         # Trip planning page
 │   │   └── PlanClient.tsx# Client only logic for planning
 │   ├── api/              # API routes (Photon search proxy & BFF)
-│   ├── layout.tsx        # Root layout (global providers & theme)
+│   ├── layout.tsx        # Root layout (stops provider & global styles)
+│   ├── not-found.tsx     # 404 page
 │   ├── globals.css       # Tailwind styles
 │   └── MockBadge.tsx     # Badge shown when MSW mock mode is on (headers include mock info as well)
 ├── components/           # Reusable UI
@@ -109,7 +117,7 @@ src/
 │   └── planner/          # SearchPanel, StopsList, MapView and RouteSummary
 ├── contexts/             # React context (StopsProvider as we use the data across as well to persist across locale changes)
 ├── i18n/                 # i18n config, routing and request
-├── lib/                  # Utilities (geo calculations and Photon provider)
+├── lib/                  # Utilities (geo calculations, stored stops and Photon provider)
 ├── messages/             # Translation files (en.json, fr.json)
 ├── proxy.ts              # Locale detection and redirection
 └── mocks/                # MSW setup (browser, handlers and test data)
