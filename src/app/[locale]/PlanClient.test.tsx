@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import PlanClient from "./PlanClient";
 import { StopsProvider } from "@/contexts/StopsContext";
 import type { Place } from "@/lib/places";
+import { saveStops } from "@/lib/storedStops";
 import messages from "@/messages/en.json";
 
 // Leaflet needs a real browser
@@ -51,6 +52,7 @@ const add = async (query: string, displayName: string) => {
 };
 
 beforeEach(() => {
+  saveStops([]);
   searchApi.mockClear();
   vi.stubGlobal("fetch", searchApi);
 });
@@ -94,4 +96,12 @@ test("searches again with the same text after a failure", async () => {
 
   await screen.findByRole("button", { name: "Porto, PT" });
   expect(screen.queryByText("Search failed — please retry.")).toBeNull();
+});
+
+test("shows the stops that were saved before", () => {
+  saveStops([lisbon, porto]);
+  renderPlan();
+
+  expect(screen.getByRole("button", { name: "Remove Lisbon" })).toBeDefined();
+  expect(screen.getAllByText("275 km")).toHaveLength(2);
 });

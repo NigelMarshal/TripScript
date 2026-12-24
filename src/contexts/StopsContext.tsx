@@ -1,8 +1,19 @@
 "use client";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import type { Stop } from "@/lib/stops";
 import type { Place } from "@/lib/places";
 import { stopFromPlace } from "@/lib/stops";
+import {
+  getServerStops,
+  getStops,
+  saveStops,
+  subscribeToStops,
+} from "@/lib/storedStops";
 
 type StopsCtx = {
   stops: Stop[];
@@ -13,19 +24,22 @@ type StopsCtx = {
 const Ctx = createContext<StopsCtx | null>(null);
 
 export function StopsProvider({ children }: { children: ReactNode }) {
-  const [stops, setStops] = useState<Stop[]>([]);
+  const stops = useSyncExternalStore(
+    subscribeToStops,
+    getStops,
+    getServerStops
+  );
 
   // Add stop only if not already present
   const addStopFromPlace = (place: Place) => {
     const newStop = stopFromPlace(place);
-    setStops((prev) => {
-      const exists = prev.find((s) => s.id === newStop.id);
-      return exists ? prev : [...prev, newStop];
-    });
+    const current = getStops();
+    const exists = current.some((s) => s.id === newStop.id);
+    if (!exists) saveStops([...current, newStop]);
   };
   // Remove stop by id
   const removeStop = (id: string) => {
-    setStops((prev) => prev.filter((s) => s.id !== id));
+    saveStops(getStops().filter((s) => s.id !== id));
   };
 
   return (
