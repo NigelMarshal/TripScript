@@ -6,6 +6,7 @@
     "network_error": "Problème réseau — réessayez.",
     "search_failed": "La recherche a échoué — réessayez.",
     "no_matches": "Aucun résultat",
+    "results_count": "{count, plural, one {# résultat} other {# résultats}}",
     "all_added": "Tous les résultats sont déjà dans vos arrêts."
   },
   "StopsList": {

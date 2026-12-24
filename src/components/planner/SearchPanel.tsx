@@ -75,7 +75,8 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
           setError("network_error");
         }
       } finally {
-        setLoading(false);
+        // A cancelled request leaves "loading" to the newer one
+        if (abortRef.current === ac) setLoading(false);
       }
     };
 
@@ -93,10 +94,12 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
     ? results.filter((place) => !excludeIds.has(place.id))
     : results;
 
+  const showResults = query !== "" && visibleResults.length > 0;
+
   // Show no matches if:
-  // User has typed, made at least one request, not loading and no visible results
+  // User has typed, made at least one request that did not fail, not loading and no visible results
   const showNoMatches =
-    query && fetchedOnce && !loading && visibleResults.length === 0;
+    query && fetchedOnce && !loading && !error && visibleResults.length === 0;
 
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
@@ -123,7 +126,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("placeholder")}
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600"
-          aria-controls={listId}
+          aria-controls={showResults ? listId : undefined}
           autoComplete="off"
           maxLength={MAX_QUERY_LENGTH}
         />
@@ -139,12 +142,12 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
       </form>
 
       {error && (
-        <p className="mt-2 text-xs text-amber-400">
+        <p role="alert" className="mt-2 text-xs text-amber-400">
           {error === "network_error" ? t("network_error") : t("search_failed")}
         </p>
       )}
 
-      {query && visibleResults.length > 0 && (
+      {showResults && (
         <ul
           id={listId}
           aria-label={t("title")}
@@ -169,11 +172,19 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
         </ul>
       )}
 
-      {showNoMatches && (
-        <p className="mt-3 text-sm text-slate-400">
-          {results.length > 0 ? t("all_added") : t("no_matches")}
-        </p>
-      )}
+      {/* Always there, so that a screen reader reads out what changes in it */}
+      <div role="status">
+        {showResults && !loading && (
+          <p className="sr-only">
+            {t("results_count", { count: visibleResults.length })}
+          </p>
+        )}
+        {showNoMatches && (
+          <p className="mt-3 text-sm text-slate-400">
+            {results.length > 0 ? t("all_added") : t("no_matches")}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
