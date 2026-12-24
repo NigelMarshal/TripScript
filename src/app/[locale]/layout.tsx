@@ -4,6 +4,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale, getMessages } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
+import MockBadge from "@/app/MockBadge";
 
 export const metadata: Metadata = {
   title: "TripScript",
@@ -34,12 +35,16 @@ export default async function LocaleLayout({ children, params }: Props) {
   const messages = await getMessages();
 
   return (
-    <>
-      {/* Provide the locale and messages to the application */}
-      <NextIntlClientProvider locale={locale} messages={messages}>
-        <Header locale={locale} />
-        <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
-      </NextIntlClientProvider>
-    </>
+    <html lang={locale}>
+      <body className="min-h-screen bg-slate-950 text-slate-100">
+        {/* Visual identifier for mock mode, shows itself only then */}
+        <MockBadge />
+        {/* Provide the locale and messages to the application */}
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <Header locale={locale} />
+          <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+        </NextIntlClientProvider>
+      </body>
+    </html>
   );
 }

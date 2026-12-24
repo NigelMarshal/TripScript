@@ -1,11 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { Stop } from "@/lib/stops";
 import { buildSegments } from "@/lib/geo";
 
 export default function RouteSummary({ stops }: { stops: Stop[] }) {
   const t = useTranslations("Summary");
+  const format = useFormatter();
 
   if (stops.length < 2) {
     return (
@@ -28,7 +29,7 @@ export default function RouteSummary({ stops }: { stops: Stop[] }) {
       <div className="px-5 py-4">
         <div className="mb-3 flex flex-col gap-1">
           <div className="text-3xl font-semibold">
-            {totalKm.toLocaleString()} km
+            {format.number(totalKm)} km
           </div>
           <div className="text-sm text-slate-400">{t("hint")}</div>
         </div>
@@ -37,13 +38,13 @@ export default function RouteSummary({ stops }: { stops: Stop[] }) {
           {segments.map((s, i) => (
             <li
               key={s.key}
-              className="flex items-center justify-between rounded-md border border-slate-800 bg-slate-950/40 px-3 py-2"
+              className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-slate-950/40 px-3 py-2"
             >
-              <span className="text-slate-200">
+              <span className="text-slate-200 wrap-anywhere">
                 {i + 1}. {s.from.name} → {s.to.name}
               </span>
-              <span className="font-medium">
-                {Math.round(s.km).toLocaleString()} km
+              <span className="flex-none font-medium">
+                {format.number(Math.round(s.km))} km
               </span>
             </li>
           ))}

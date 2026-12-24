@@ -6,6 +6,7 @@
     "network_error": "Network issue — try again.",
     "search_failed": "Search failed — please retry.",
     "no_matches": "No matches",
+    "results_count": "{count, plural, one {# result} other {# results}}",
     "all_added": "All results are already in your stops."
   },
   "StopsList": {

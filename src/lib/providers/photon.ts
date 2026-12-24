@@ -15,6 +15,14 @@ type Feature = {
 };
 type PhotonResponse = { features?: Feature[] };
 
+// Photon supports only English, German and French languages. If app locale isn't one of them then fallback to "en"
+const SUPPORTED_LANGS = new Set(["en", "de", "fr"]);
+export const toProviderLang = (appLang: string) =>
+  SUPPORTED_LANGS.has(appLang.toLowerCase()) ? appLang.toLowerCase() : "en";
+
+// How long a search may wait for Photon
+const TIMEOUT_MS = 5000;
+
 function formatDisplayName(
   name: string,
   countryCode?: string,
@@ -64,8 +72,10 @@ export const photonProvider: PlacesProvider = {
     const res = await fetch(`https://photon.komoot.io/api/?${params}`, {
       headers: { Accept: "application/json" },
       cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!res.ok) return [];
+    // Not an empty result: the caller has to know that the search failed
+    if (!res.ok) throw new Error(`Photon answered ${res.status}`);
 
     const data = (await res.json()) as PhotonResponse;
 

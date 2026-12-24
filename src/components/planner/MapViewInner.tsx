@@ -1,6 +1,5 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo } from "react";
 import {
   MapContainer,
@@ -13,16 +12,16 @@ import {
 import type { Stop } from "@/lib/stops";
 import { buildSegments } from "@/lib/geo";
 import L from "leaflet";
-import { useTranslations } from "next-intl";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import { useFormatter, useTranslations } from "next-intl";
 
 // Fix default marker icons not showing in Leaflet
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
-  iconUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
-  shadowUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
+  iconRetinaUrl: markerIcon2x.src,
+  iconUrl: markerIcon.src,
+  shadowUrl: markerShadow.src,
 });
 
 // Functional component to fit map view to given points/coordinates
@@ -45,6 +44,7 @@ function FitToStops({ points }: { points: [number, number][] }) {
 
 export default function MapViewInner({ stops }: { stops: Stop[] }) {
   const t = useTranslations("Map");
+  const format = useFormatter();
   // Memoize points array to avoid unnecessary re-renders
   const points = useMemo<[number, number][]>(
     // Create array of [lat, lng] pairs
@@ -60,8 +60,8 @@ export default function MapViewInner({ stops }: { stops: Stop[] }) {
         <h2 className="text-lg font-semibold">{t("title")}</h2>
       </div>
 
-      {/* Fixed-height map container keeps layout stable */}
-      <div className="h-80">
+      {/* Fixed-height map container keeps layout stable, "isolate" keeps Leaflet's layers below the header */}
+      <div className="isolate h-80">
         <MapContainer
           center={points[0] ?? [38.736946, -9.142685]} // default Lisbon
           zoom={5}
@@ -70,7 +70,7 @@ export default function MapViewInner({ stops }: { stops: Stop[] }) {
         >
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
 
           <FitToStops points={points} />
@@ -85,9 +85,9 @@ export default function MapViewInner({ stops }: { stops: Stop[] }) {
           {/* Show route with tooltip showing distance */}
           {segments.map((seg) => (
             <Polyline key={seg.key} positions={seg.path}>
-              <Tooltip sticky>{`${Math.round(
-                seg.km
-              ).toLocaleString()} km`}</Tooltip>
+              <Tooltip sticky>{`${format.number(
+                Math.round(seg.km)
+              )} km`}</Tooltip>
             </Polyline>
           ))}
         </MapContainer>

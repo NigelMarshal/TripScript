@@ -1,13 +1,10 @@
 import { http, HttpResponse } from "msw/http";
 import { delay } from "msw/utils/delay";
 import { passthrough } from "msw/utils/passthrough";
+import { toProviderLang } from "@/lib/providers/photon";
 import { samplePlaces } from "./data/places";
 
 const DEFAULT_LIMIT = 8;
-
-const SUPPORTED_LANGS = new Set(["en", "de", "fr"]);
-const toProviderLang = (appLang: string) =>
-  SUPPORTED_LANGS.has(appLang.toLowerCase()) ? appLang.toLowerCase() : "en";
 
 export const handlers = [
   // Mute console warning from MSW in mock mode
@@ -22,11 +19,6 @@ export const handlers = [
 
     const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
     if (!q) return HttpResponse.json({ places: [] });
-
-    const limitParam = Number(url.searchParams.get("limit"));
-    const limit = Number.isFinite(limitParam)
-      ? Math.min(Math.max(limitParam, 1), 50)
-      : DEFAULT_LIMIT;
 
     const requestedLang = url.searchParams.get("lang") || "en";
     const providerLang = toProviderLang(requestedLang);
@@ -45,7 +37,7 @@ export const handlers = [
 
     // Return same data as provider with custom header to show it's mocked with count
     return HttpResponse.json(
-      { places: matches.slice(0, limit) },
+      { places: matches.slice(0, DEFAULT_LIMIT) },
       {
         headers: {
           "x-msw": `true; lang=${providerLang}; count=${matches.length}`,
