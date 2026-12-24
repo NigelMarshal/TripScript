@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { StopsProvider } from "@/contexts/StopsContext";
+import MocksClient from "@/mocks/MocksClient";
 
 export const metadata: Metadata = {
   title: "TripScript",
@@ -17,5 +18,12 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <StopsProvider>{children}</StopsProvider>;
+  const useMocks = process.env.NEXT_PUBLIC_MOCKS === "true";
+  return (
+    <StopsProvider>
+      {/* Renders nothing. Up here it starts the mock worker once, not at each language change */}
+      {useMocks && <MocksClient />}
+      {children}
+    </StopsProvider>
+  );
 }
