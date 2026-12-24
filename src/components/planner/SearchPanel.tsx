@@ -25,6 +25,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
   const listId = useId();
   // Persist across renders to cancel ongoing req
   const abortRef = useRef<AbortController | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Set the 200ms but can increase if clicking search is a priority to trigger immediately
   useDebounce(() => setDebouncedQuery(query), 200, [query]);
@@ -113,6 +114,7 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
         </label>
         <input
           id="search-input"
+          ref={inputRef}
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -146,12 +148,18 @@ export default function SearchPanel({ lang, onSelect, excludeIds }: Props) {
           className="mt-3 max-h-64 list-none overflow-auto rounded-lg border border-slate-800 bg-slate-900 p-1 text-sm text-slate-100"
         >
           {visibleResults.map((place, i) => (
-            <li
-              key={`${place.id}-${place.lat}-${place.lng}-${i}`}
-              className="cursor-pointer rounded-md px-3 py-2 hover:bg-slate-800"
-              onClick={() => handlePick(place)}
-            >
-              {place.displayName}
+            <li key={`${place.id}-${place.lat}-${place.lng}-${i}`}>
+              <button
+                type="button"
+                className="w-full cursor-pointer rounded-md px-3 py-2 text-left hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-600"
+                onClick={(e) => {
+                  handlePick(place);
+                  // The list goes away. From the keyboard (detail 0), go back to the input
+                  if (e.detail === 0) inputRef.current?.focus();
+                }}
+              >
+                {place.displayName}
+              </button>
             </li>
           ))}
         </ul>
