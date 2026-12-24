@@ -61,8 +61,8 @@ export default function MapViewInner({ stops }: { stops: Stop[] }) {
         <h2 className="text-lg font-semibold">{t("title")}</h2>
       </div>
 
-      {/* Fixed-height map container keeps layout stable */}
-      <div className="h-80">
+      {/* Fixed-height map container keeps layout stable, "isolate" keeps Leaflet's layers below the header */}
+      <div className="isolate h-80">
         <MapContainer
           center={points[0] ?? [38.736946, -9.142685]} // default Lisbon
           zoom={5}
