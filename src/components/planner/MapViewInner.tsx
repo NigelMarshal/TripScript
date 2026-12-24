@@ -13,7 +13,7 @@ import {
 import type { Stop } from "@/lib/stops";
 import { buildSegments } from "@/lib/geo";
 import L from "leaflet";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 // Fix default marker icons not showing in Leaflet
 L.Icon.Default.mergeOptions({
@@ -45,6 +45,7 @@ function FitToStops({ points }: { points: [number, number][] }) {
 
 export default function MapViewInner({ stops }: { stops: Stop[] }) {
   const t = useTranslations("Map");
+  const format = useFormatter();
   // Memoize points array to avoid unnecessary re-renders
   const points = useMemo<[number, number][]>(
     // Create array of [lat, lng] pairs
@@ -85,9 +86,9 @@ export default function MapViewInner({ stops }: { stops: Stop[] }) {
           {/* Show route with tooltip showing distance */}
           {segments.map((seg) => (
             <Polyline key={seg.key} positions={seg.path}>
-              <Tooltip sticky>{`${Math.round(
-                seg.km
-              ).toLocaleString()} km`}</Tooltip>
+              <Tooltip sticky>{`${format.number(
+                Math.round(seg.km)
+              )} km`}</Tooltip>
             </Polyline>
           ))}
         </MapContainer>
