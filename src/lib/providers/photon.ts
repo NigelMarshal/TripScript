@@ -65,7 +65,8 @@ export const photonProvider: PlacesProvider = {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });
-    if (!res.ok) return [];
+    // Not an empty result: the caller has to know that the search failed
+    if (!res.ok) throw new Error(`Photon answered ${res.status}`);
 
     const data = (await res.json()) as PhotonResponse;
 

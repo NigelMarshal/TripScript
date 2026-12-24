@@ -40,7 +40,10 @@ export async function GET(req: Request) {
       }
     );
   } catch {
-    // Return empty array as fallback on any error
-    return NextResponse.json({ places: [], error: "search_failed" });
+    // Return empty array as fallback on any error, and never cache a failure
+    return NextResponse.json(
+      { places: [], error: "search_failed" },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   }
 }
