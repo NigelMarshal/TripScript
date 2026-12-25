@@ -90,13 +90,6 @@ npm run dev:mock
 
 This enables MSW (Mock Service Worker) to intercept API requests for testing
 
-### Check a change
-```sh
-npm test
-npm run lint
-npm run build
-```
-
 ## 📂 Project Structure
 
 ```
